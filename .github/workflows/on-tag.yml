@@ -1,12 +1,45 @@
 name: Build, test and publish
+
+# Publishes @bakerware/grapesjs-mjml to GitHub Packages.
+# The git tag is the version: pushing tag 1.1.1-bakerware.1 publishes 1.1.1-bakerware.1.
 on:
   push:
     tags:
-      - "*"
+      - '*'
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   on-tag:
-    uses: bakerware/auto-devops/.github/workflows/npm-package.yml@main
-    secrets: inherit
-    with:
-      publish: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@bakerware'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci
+      - run: npm run build
+      - run: npm run test:bundle -- --ci
+
+      - name: Set version from tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # npm version fails on a tag that isn't valid semver
+          npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
+          # Same rule as BakerWare's npm-semver-tag action: prereleases go to 'dev'
+          release="${version%%+*}"
+          if [[ "$release" == *-* ]]; then tag=dev; else tag=latest; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - run: npm publish --tag "${{ steps.version.outputs.tag }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
