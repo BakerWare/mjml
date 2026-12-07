@@ -1,0 +1,12 @@
+name: Build, test and publish
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  on-tag:
+    uses: bakerware/auto-devops/.github/workflows/npm-package.yml@main
+    secrets: inherit
+    with:
+      publish: true

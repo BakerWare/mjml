@@ -1,9 +1,11 @@
 {
-  "name": "grapesjs-mjml",
+  "name": "@bakerware/grapesjs-mjml",
   "version": "1.1.1-rc.1",
   "description": "MJML Componenets integration in GrapesJS",
   "main": "dist/index.js",
   "scripts": {
+    "preversion": "git fetch && git pull",
+    "version": "git add .",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "release:core": "node --experimental-strip-types --experimental-default-type=module scripts/release.ts latest",
@@ -20,7 +22,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/GrapesJS/mjml.git"
+    "url": "https://github.com/BakerWare/mjml.git"
   },
   "keywords": [
     "grapesjs",
@@ -59,5 +61,8 @@
     "terser-webpack-plugin": "^5.6.1",
     "typescript": "^5.9.3",
     "url": "0.11.4"
+  },
+  "publishConfig": {
+    "@bakerware:registry": "https://npm.pkg.github.com"
   }
 }

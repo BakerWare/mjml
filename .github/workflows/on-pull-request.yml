@@ -1,0 +1,10 @@
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+jobs:
+  on-pull-request:
+    uses: bakerware/auto-devops/.github/workflows/npm-package.yml@main
+    secrets: inherit
+    with:
+      publish: false
