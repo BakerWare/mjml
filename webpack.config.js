@@ -24,6 +24,8 @@ const browserModules = {
 
 module.exports = ({ config, pkg, webpack }) => {
   const TerserPlugin = require('terser-webpack-plugin');
+  // Keep the browser global `grapesjs-mjml`; grapesjs-cli names it after the package (@bakerware/grapesjs-mjml)
+  config.output.library = 'grapesjs-mjml';
   config.resolve.alias = {
     ...config.resolve.alias,
     path: require.resolve('path-browserify'),
